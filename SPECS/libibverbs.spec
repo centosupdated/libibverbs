@@ -1,16 +1,32 @@
 Name: libibverbs
 Version: 1.1.7
-Release: 3%{?dist}
+Release: 6%{?dist}
 Summary: A library for direct userspace use of RDMA (InfiniBand/iWARP) hardware
 Group: System Environment/Libraries
 License: GPLv2 or BSD
 Url: http://www.openfabrics.org/
 Source: http://www.openfabrics.org/downloads/verbs/libibverbs-%{version}.tar.gz
 Patch0: libibverbs-1.1.7-arg-fixes.patch
+Patch1: 0001-Use-IBV_SEND_INLINE-in-example-pingpong-programs.patch
+Patch2: 0002-Infrastructure-to-support-verbs-extensions.patch
+Patch3: 0003-Introduce-XRC-domains-XRCDs.patch
+Patch4: 0004-Add-support-for-XRC-SRQs.patch
+Patch5: 0005-Add-support-for-XRC-QPs.patch
+Patch6: 0006-Add-ibv_open_qp-for-XRC-receive-QPs.patch
+Patch7: 0007-XRC-man-pages.patch
+Patch8: 0008-Add-XRC-sample-application.patch
+Patch9: 0009-Fix-XRC-sample-application-ibv_xsrq_pingpong-issues.patch
+Patch11: 0011-Add-support-for-usNIC-nodes-and-transports.patch
+Patch12: 0014-Add-ibv_port_cap_flags.patch
+Patch13: 0015-Use-neighbour-lookup-for-RoCE-UD-QPs-Eth-L2-resoluti.patch
+Patch14: 0016-Add-ibv_query_port_ex-support.patch
+Patch15: 0012-Add-general-definitions-to-support-uverbs-extensions.patch
+Patch16: 0013-Add-receive-flow-steering-support.patch
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %ifnarch ia64 %{sparc} %{arm} aarch64
 BuildRequires: valgrind-devel
 %endif
+BuildRequires: automake, libnl-devel, libtool
 Requires(post): /sbin/ldconfig
 Requires(postun): /sbin/ldconfig
 ExcludeArch: s390 s390x
@@ -54,8 +70,24 @@ displays information about RDMA devices.
 %prep
 %setup -q
 %patch0 -p1 -b .fixes
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
 
 %build
+autoreconf -i -f
 %ifnarch ia64 %{sparc} %{arm} aarch64
 %configure --with-valgrind
 %else
@@ -100,6 +132,17 @@ rm -rf %{buildroot}
 %{_mandir}/man1/*
 
 %changelog
+* Fri Feb 28 2014 Doug Ledford <dledford@redhat.com> - 1.1.7-6
+- Add in support for flow steering and IP addressing of UD RoCE QPs
+- Resolves: bz1058537, bz1062281
+
+* Thu Jan 23 2014 Doug Ledford <dledford@redhat.com> - 1.1.7-5
+- Bring in XRC support from Roland's git repo
+- Related: bz1046820
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.1.7-4
+- Mass rebuild 2013-12-27
+
 * Wed Jul 31 2013 Doug Ledford <dledford@redhat.com> - 1.1.7-3
 - Misc fixes to arg processing
 
