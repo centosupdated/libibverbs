@@ -1,6 +1,6 @@
 Name: libibverbs
 Version: 1.1.8
-Release: 1%{?dist}
+Release: 5%{?dist}
 Summary: A library for direct userspace use of RDMA (InfiniBand/iWARP) hardware
 Group: System Environment/Libraries
 License: GPLv2 or BSD
@@ -9,13 +9,15 @@ Source: https://www.openfabrics.org/downloads/verbs/libibverbs-%{version}.tar.gz
 Patch0: libibverbs-1.1.7-arg-fixes.patch
 Patch1: 0001-Add-ibv_port_cap_flags.patch
 Patch2: 0002-Use-neighbour-lookup-for-RoCE-UD-QPs-Eth-L2-resoluti.patch
+Patch3: libibverbs-1.1.8-coverity-fixes.patch
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
-%ifnarch ia64 %{sparc} ppc64le
+%ifnarch ia64 %{sparc}
 BuildRequires: valgrind-devel
 %endif
 BuildRequires: automake, autoconf, libnl3-devel, libtool
 Requires(post): /sbin/ldconfig
 Requires(postun): /sbin/ldconfig
+Requires: rdma
 ExcludeArch: s390 s390x
 
 %description
@@ -59,10 +61,11 @@ displays information about RDMA devices.
 %patch0 -p1 -b .fixes
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1 -b .coverity
 
 %build
 autoreconf -i
-%ifnarch ia64 %{sparc} ppc64le
+%ifnarch ia64 %{sparc}
 %configure --with-valgrind
 %else
 %configure
@@ -106,13 +109,33 @@ rm -rf %{buildroot}
 %{_mandir}/man1/*
 
 %changelog
+* Tue Dec 23 2014 Doug Ledford <dledford@redhat.com> - 1.1.8-5
+- Add a specific requires on the rdma package
+- Related: bz1164618
+
+* Fri Oct 17 2014 Doug Ledford <dledford@redhat.com> - 1.1.8-4
+- Fix one of the coverity bugs in a different way (the original fix
+  caused a problem in libmlx4)
+- Related: bz1137044
+
+* Thu Oct 09 2014 Doug Ledford <dledford@redhat.com> - 1.1.8-3
+- Additional coverity fix
+- Related: bz1137044
+
+* Thu Oct 09 2014 Doug Ledford <dledford@redhat.com> - 1.1.8-2
+- Update RoCE IP addressing patches to latest version under review
+- Build against valgrind on ppc64le
+- Fix a coverity found issue
+- Resolves: bz1137044
+
 * Tue Jul 22 2014 Doug Ledford <dledford@redhat.com> - 1.1.8-1
 - Grab official upstream release.  This includes all of the pre-release
   items we had in the last release except for the IP based RoCE GID
   addressing changes.  So we are still carrying patches for those two
   items
 - Upstream fixed the copy-n-paste error that broke flow steering
-- Related: bz1122333
+- Related: bz1094988
+- Resolves: bz947308
 
 * Fri Feb 28 2014 Doug Ledford <dledford@redhat.com> - 1.1.7-6
 - Add in support for flow steering and IP addressing of UD RoCE QPs
